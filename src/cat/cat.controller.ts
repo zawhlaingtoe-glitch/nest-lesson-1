@@ -15,7 +15,7 @@ export class CatController{
         if (age || breed || name) {
       return `This action returns all cats filtered by age: ${age}, breed: ${breed}, name: ${name}`;
     }
-    return this.CatService.getAllCat();
+    return this.CatService.getAllCats();
     }
     @Post()
     create(@Body() createCatDto: CreateCatDto) {
@@ -29,8 +29,8 @@ export class CatController{
   }
 
   @Put(':id')
-  update(@Param('id', ParseIntPipe) id: number, @Body() UpdateCatDto: CreateCatDto) {
-    return this.CatService.updateCat(id, UpdateCatDto);
+  update(@Param('id', ParseIntPipe) id: number, @Body() updateCatDto: UpdateCatDto) {
+    return this.CatService.updateCat(id, updateCatDto);
   }
 
   @Delete(':id')

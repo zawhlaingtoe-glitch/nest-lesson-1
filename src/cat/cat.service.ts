@@ -1,50 +1,48 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Cat } from './entities/cat.entity';
 import { UpdateCatDto } from './dto/update-cat-dto';
-import { CreateCatDto } from './dto/ create-cat-dto';
-import { Injectable } from '@nestjs/common';
+import { CreateCatDto } from './dto/ create-cat-dto'
 
 @Injectable()
 export class CatService {
+  constructor(
+    @InjectRepository(Cat)
+    private readonly catRepository: Repository<Cat>,
+  ) {}
 
-    
+  async getAllCats() {
+    return await this.catRepository.find();
+  }
 
-   
-    private readonly cats : {id: number,name: string, age: number, breed: string}[] = [{id: 1, name: "Yellow",age: 2, breed: "Myanmar"},
-        {id: 2, name: "Green",age: 3, breed: "Thiland"},{id: 3, name: "White",age: 3, breed: "Singapore"}
-    ]
-
-    getAllCat(){
-        return this.cats
+  async getCatById(id: number) {
+    const foundCat = await this.catRepository.findOne({ where: { id: id } });
+    if (!foundCat) {
+      throw new NotFoundException(`Cat with ID ${id} not found`);
     }
+    return foundCat;
+  }
 
-    getCatById(id:number){
-        const foundCat = this.cats.find(cat => cat.id  === id)
-        if(foundCat){
-            return "Found Cat"
-        }else {
-            return " Not found Cat"
-        }
-    }
+  async addCat(createCatDto: CreateCatDto) {
+    const newCat = this.catRepository.create(createCatDto);
+    return await this.catRepository.save(newCat);
+  }
 
-    addCat(CreateCatDto: CreateCatDto){
-        const lastId = this.cats.length+1;
-        this.cats.push({...CreateCatDto,id: lastId})
+  async updateCat(id: number, updateCatDto: UpdateCatDto) {
+    const cat = await this.catRepository.findOne({ where: { id: id } });
+    if (!cat) {
+      throw new NotFoundException(`Cat with ID ${id} not found`);
     }
-    
+    await this.catRepository.update(id, updateCatDto);
+    return await this.catRepository.findOne({ where: { id: id } });
+  }
 
-    updateCat(id: number,UpdateCatDto: CreateCatDto){
-        const catIndex = this.cats.findIndex(cat => cat.id === id)
-        if(catIndex !== -1){
-            return this.cats[catIndex] = {...this.cats[catIndex], ...UpdateCatDto}
-        }else {
-            return "not found!"
-        }
+  async deleteCat(id: number) {
+    const cat = await this.catRepository.findOne({ where: { id: id } });
+    if (!cat) {
+      throw new NotFoundException(`Cat with ID ${id} not found`);
     }
-deleteCat(id:number){
-    const catIndex = this.cats.findIndex( cat => cat.id ===id)
-    if(catIndex !== -1){
-        return this.cats.splice(catIndex,1)
-    }else {
-       return "Not found"
-    }
-}
+    return await this.catRepository.delete(id);
+  }
 }
